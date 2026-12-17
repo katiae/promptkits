@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_bootstrap: {
+        Row: {
+          claimed_at: string
+          claimed_by: string
+          id: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string
+          claimed_by: string
+          id?: boolean
+        }
+        Update: {
+          claimed_at?: string
+          claimed_by?: string
+          id?: boolean
+        }
+        Relationships: []
+      }
       analytics_events: {
         Row: {
           created_at: string

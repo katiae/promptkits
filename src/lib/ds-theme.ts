@@ -1,3 +1,5 @@
+import { TRUSTED_PARENT_ORIGIN_JS } from "./trusted-origins";
+
 export type DsTheme = "dark" | "light";
 /** Do not invent or recolor a second theme for single-theme uploads. */
 export function supportsPreviewThemes(html: string): boolean {
@@ -6,6 +8,7 @@ export function supportsPreviewThemes(html: string): boolean {
 /** Preview-only bridge: use the page's own toggle where possible, preserving its motion and state. */
 const THEME_BRIDGE = `<script data-preview-theme-bridge>(function(){
 var root=document.documentElement;
+var trusted=${TRUSTED_PARENT_ORIGIN_JS};
 function read(){var t=root.getAttribute('data-theme')||(document.body&&document.body.getAttribute('data-theme'));return t==='light'||t==='dark'?t:root.classList.contains('dark')?'dark':root.classList.contains('light')?'light':matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
 function notify(){parent.postMessage({type:'hy-theme-changed',theme:read()},'*');}
 function apply(t){if(read()===t){notify();return;}
@@ -14,7 +17,7 @@ var toggle=controls.find(function(el){return el.getClientRects().length&&(/theme
 if(toggle){var target=controls.find(function(el){return el.getClientRects().length&&(el.getAttribute('data-theme')===t||el.getAttribute('data-value')===t||new RegExp('^'+t+'(?: theme| mode)?$','i').test(el.getAttribute('aria-label')||el.textContent.trim()));});(target||toggle).click();}
 setTimeout(function(){if(read()!==t){root.setAttribute('data-theme',t);if(document.body&&document.body.hasAttribute('data-theme'))document.body.setAttribute('data-theme',t);[root,document.body].filter(Boolean).forEach(function(el){if(el.classList.contains('dark')||el.classList.contains('light')){el.classList.toggle('dark',t==='dark');el.classList.toggle('light',t==='light');}});}notify();},80);
 }
-window.addEventListener('message',function(e){if(e.source!==parent)return;var d=e.data;if(!d)return;if(d.type==='hy-theme'&&(d.theme==='dark'||d.theme==='light'))apply(d.theme);if(d.type==='hy-theme-read')notify();});
+window.addEventListener('message',function(e){if(e.source!==parent||!trusted(e.origin))return;var d=e.data;if(!d)return;if(d.type==='hy-theme'&&(d.theme==='dark'||d.theme==='light'))apply(d.theme);if(d.type==='hy-theme-read')notify();});
 function ready(){new MutationObserver(notify).observe(root,{attributes:true,attributeFilter:['data-theme','class']});if(document.body)new MutationObserver(notify).observe(document.body,{attributes:true,attributeFilter:['data-theme','class']});notify();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
 })();</script>`;

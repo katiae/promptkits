@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { internalOrigin } from "./trusted-origins";
 
 const idInput = (d: unknown) => z.object({ entryId: z.string().uuid() }).parse(d);
 
@@ -26,7 +27,8 @@ export const generateDesignSystem = createServerFn({ method: "POST" })
     await sb.from("design_systems").upsert({ entry_id: entry.id, slug: entry.slug, status: "generating", error: null, updated_at: new Date().toISOString() }, { onConflict: "entry_id" });
     // Fire-and-forget: the background route does the AI build and writes the result.
     const { getRequest } = await import("@tanstack/react-start/server");
-    const origin = new URL(getRequest().url).origin;
+    // Never send the internal token to a host taken from the request: only this project's own addresses.
+    const origin = internalOrigin(getRequest().url);
     void fetch(`${origin}/api/public/ds-generate`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-internal-token": process.env["DS_INTERNAL_TOKEN"]! },

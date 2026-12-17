@@ -1084,7 +1084,7 @@ var MARK_DARK = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vc
   var cv = document.querySelector('.cover'), ci = cv.querySelector('.cover-in');
   function fit(){ ci.style.transform = 'scale(' + (cv.clientWidth / 960) + ')'; }
   fit(); window.addEventListener('resize', fit);
-  window.addEventListener('message', function(e){ var d = e.data; if (d && d.type === 'hy-theme' && (d.theme === 'dark' || d.theme === 'light')) setTheme(d.theme); });
+  window.addEventListener('message', function(e){ var o = e.origin; if (e.source !== parent || !(o==='https://promptkits.dev'||o==='https://www.promptkits.dev'||(o.indexOf('https://')===0&&o.slice(-12)==='.lovable.app')||o==='http://localhost:8080')) return; var d = e.data; if (d && d.type === 'hy-theme' && (d.theme === 'dark' || d.theme === 'light')) setTheme(d.theme); });
   var links = [].slice.call(document.querySelectorAll('.side a'));
   var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
   var lockUntil = 0;

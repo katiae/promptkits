@@ -1,3 +1,4 @@
+import { TRUSTED_PARENT_ORIGIN_JS } from "../trusted-origins";
 import { identityHtml, identityMd, transitionCss, transitionJs } from "./identity";
 import { sourceVisualCss, type SourceVisuals } from "./source-visuals";
 import { COMPONENT_GROUPS, THEME_KEYS, type Spec, type Theme, type ThemeKey, type ProductPattern } from "./spec";
@@ -334,7 +335,8 @@ ul.do li::marker { color:var(--ds-ok); } ul.dont li::marker { color:var(--ds-dan
   function setTheme(t){ document.querySelectorAll('.template-source .mode-sw').forEach(function(b){b.setAttribute('aria-checked',String(t==='dark'));}); document.querySelectorAll('.template-source').forEach(function(el){el.setAttribute('data-theme',t);el.setAttribute('data-mode',t==='dark'?'night':'day');}); html.setAttribute('data-theme',t); document.querySelectorAll('[data-theme-btn]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.themeBtn===t)); }); }
   document.querySelectorAll('[data-theme-btn]').forEach(function(b){ b.onclick=function(e){ var t=b.dataset.themeBtn; if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){ setTheme(t); return; } html.style.setProperty('--${p}-vt-x',e.clientX+'px'); html.style.setProperty('--${p}-vt-y',e.clientY+'px'); html.classList.add('${p}-theme-vt'); document.startViewTransition(function(){ setTheme(t); }).finished.finally(function(){ html.classList.remove('${p}-theme-vt'); }); }; });
   setTheme(html.getAttribute('data-theme')||'dark');
-  window.addEventListener('message', function(e){ var d=e.data; if(d && d.type==='hy-theme' && (d.theme==='dark'||d.theme==='light')) setTheme(d.theme); });
+  var trusted=${TRUSTED_PARENT_ORIGIN_JS};
+  window.addEventListener('message', function(e){ if(e.source!==parent||!trusted(e.origin)) return; var d=e.data; if(d && d.type==='hy-theme' && (d.theme==='dark'||d.theme==='light')) setTheme(d.theme); });
   var links=[].slice.call(document.querySelectorAll('aside a[href^="#"]')); var lock=0;
   function mark(id){ links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href')==='#'+id); }); }
   links.forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); var id=a.getAttribute('href').slice(1); mark(id); lock=Date.now()+1200; var el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth'}); }); });
